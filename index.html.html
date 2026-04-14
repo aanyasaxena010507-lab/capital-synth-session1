@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Capital Synth — Session 1 Self-Study | inGrade</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--pr:#1B4F72;--se:#2E86C1;--ac:#3498DB;--dk:#1A1A2E;--gy:#5D6D7E;--lg:#D5DBDB;--xlg:#EAECEE;--bg:#F8F9FA;--card:#FFFFFF;--pbg:#EBF5FB;--cbg:#FEF9E7;--gbg:#EAFAF1;--abg:#FDF2E3;--su:#27AE60;--da:#E74C3C;--am:#F39C12;--or:#E67E22;--gold:#B7950B;--shadow:0 2px 8px rgba(27,79,114,.08);--shadow-lg:0 4px 16px rgba(27,79,114,.12)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--dk);min-height:100vh;font-size:17px;line-height:1.6}
+/* ========== LOGIN ========== */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,var(--pbg) 0%,var(--cbg) 100%)}
+.login-card{background:var(--card);border-radius:18px;padding:44px 40px;max-width:440px;width:100%;box-shadow:var(--shadow-lg);border:1px solid var(--lg)}
+.login-brand{text-align:center;margin-bottom:30px}
+.login-brand .b{font-size:32px;font-weight:800;color:var(--pr);letter-spacing:-1px}
+.login-brand .s{font-size:13px;color:var(--gy);margin-top:4px}
+.login-brand .t{font-size:14px;color:var(--dk);margin-top:16px;font-weight:600}
+.login-tabs{display:flex;border-bottom:2px solid var(--lg);margin-bottom:24px}
+.login-tab{flex:1;padding:12px;cursor:pointer;font-weight:600;color:var(--gy);border-bottom:3px solid transparent;margin-bottom:-2px;text-align:center;transition:.2s}
+.login-tab.a{color:var(--pr);border-bottom-color:var(--pr)}
+.fld{margin-bottom:16px}
+.fld label{display:block;font-size:12px;font-weight:700;color:var(--gy);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.fld input{width:100%;padding:13px 16px;border-radius:8px;border:1px solid var(--lg);font-size:15px;font-family:inherit;outline:none;transition:.2s}
+.fld input:focus{border-color:var(--pr);box-shadow:0 0 0 3px rgba(27,79,114,.1)}
+.btn{width:100%;padding:14px;border-radius:8px;border:none;background:var(--pr);color:#fff;font-weight:700;cursor:pointer;font-size:15px;font-family:inherit;transition:.2s;margin-top:8px}
+.btn:hover{background:var(--se)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.sec{background:#fff;color:var(--pr);border:1px solid var(--pr)}
+.btn.sec:hover{background:var(--pbg)}
+.msg{padding:12px;border-radius:8px;margin-top:14px;font-size:13px;display:none}
+.msg.e{background:#FADBD8;color:#922B21;display:block}
+.msg.s{background:#D5F5E3;color:#186A3B;display:block}
+.setup-warn{background:var(--cbg);border:1px solid var(--or);color:#7E5109;padding:14px;border-radius:8px;margin-bottom:20px;font-size:13px;line-height:1.5}
+.setup-warn b{color:var(--or)}
+/* ========== APP LAYOUT ========== */
+.app{display:none;min-height:100vh}
+.app.show{display:block}
+.topbar{background:var(--card);border-bottom:1px solid var(--lg);padding:14px 40px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50;box-shadow:var(--shadow)}
+.tb-brand b{color:var(--pr);font-weight:800;font-size:20px}
+.tb-brand s{color:var(--gy);font-size:12px;font-style:normal;margin-left:10px}
+.tb-nav{display:flex;gap:14px;align-items:center}
+.tb-user{font-size:13px;color:var(--gy)}
+.tb-user b{color:var(--dk)}
+.tb-btn{padding:8px 14px;font-size:13px;border:1px solid var(--lg);background:var(--card);border-radius:6px;cursor:pointer;color:var(--dk);font-family:inherit;font-weight:600}
+.tb-btn:hover{background:var(--bg);border-color:var(--pr);color:var(--pr)}
+.tb-btn.pr{background:var(--pr);color:#fff;border-color:var(--pr)}
+.tb-btn.pr:hover{background:var(--se)}
+.admin-badge{background:var(--gold);color:#fff;padding:3px 10px;border-radius:10px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-left:8px}
+/* ========== NOTES PAGE ========== */
+.notes-wrap{display:flex;max-width:1400px;margin:0 auto;gap:40px;padding:32px 40px}
+.toc{width:260px;flex-shrink:0;position:sticky;top:92px;height:calc(100vh - 120px);overflow-y:auto;padding-right:10px}
+.toc h4{font-size:12px;color:var(--gy);text-transform:uppercase;letter-spacing:1.5px;font-weight:700;margin-bottom:14px}
+.toc a{display:block;padding:10px 14px;font-size:14px;color:var(--gy);text-decoration:none;border-radius:6px;border-left:3px solid transparent;font-weight:500;margin-bottom:3px}
+.toc a:hover{color:var(--pr);background:var(--pbg)}
+.toc a.a{color:var(--pr);background:var(--pbg);border-left-color:var(--pr);font-weight:700}
+.notes{flex:1;min-width:0;max-width:900px}
+.notes h1{font-size:40px;font-weight:800;color:var(--dk);letter-spacing:-1px;margin-bottom:8px;line-height:1.1}
+.notes .eyebrow{color:var(--pr);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px}
+.notes .sub{color:var(--gy);font-size:17px;margin-bottom:28px;margin-top:8px}
+.notes h2{font-size:28px;color:var(--pr);font-weight:800;margin:40px 0 16px;padding-bottom:10px;border-bottom:3px solid var(--pr);letter-spacing:-.3px}
+.notes h3{font-size:20px;color:var(--se);font-weight:700;margin:28px 0 12px}
+.notes p{margin-bottom:14px;line-height:1.8}
+.notes ul,.notes ol{margin:12px 0 18px 24px}
+.notes li{margin-bottom:8px;line-height:1.75}
+.notes li b{color:var(--pr)}
+.notes b{color:var(--pr)}
+.hook-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:20px 0}
+.hook-stat{background:var(--card);border:1px solid var(--lg);border-radius:10px;padding:18px;box-shadow:var(--shadow)}
+.hook-stat .l{font-size:11px;color:var(--gy);text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:6px}
+.hook-stat .v{font-size:24px;font-weight:800;color:var(--pr)}
+.hook-stat .x{font-size:13px;color:var(--gy);margin-top:4px}
+.tw{overflow-x:auto;margin:16px 0}
+table{width:100%;border-collapse:collapse;font-size:15px;min-width:500px}
+th{text-align:left;padding:12px 14px;background:var(--pr);color:#fff;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+td{padding:11px 14px;border-bottom:1px solid var(--xlg)}
+tr:nth-child(even) td{background:var(--bg)}
+td.fst{font-weight:700;color:var(--pr)}
+.cb{border-radius:10px;padding:22px 26px;margin:22px 0;border-left:5px solid}
+.cb .bdg{display:inline-block;padding:3px 10px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1.2px;border-radius:10px;margin-bottom:10px;color:#fff}
+.cb p{font-size:15px;line-height:1.75;font-style:italic;margin-bottom:0}
+.cb.pl{background:var(--pbg);border-color:var(--pr)}.cb.pl .bdg{background:var(--pr)}
+.cb.al{background:var(--cbg);border-color:var(--or)}.cb.al .bdg{background:var(--or)}
+.cb.kc{background:var(--gbg);border-color:var(--su)}.cb.kc .bdg{background:var(--su)}
+.answer-card{background:linear-gradient(135deg,var(--abg) 0%,#FCF3CF 100%);border-left:5px solid var(--gold);border-radius:10px;padding:22px 26px;margin:22px 0}
+.answer-card .lbl{font-size:11px;font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:1.5px;padding:3px 10px;background:rgba(183,149,11,.15);border-radius:10px;display:inline-block;margin-bottom:8px}
+.answer-card h3{font-size:18px;margin:0 0 8px;color:var(--dk);border:none}
+.assessment-cta{background:linear-gradient(135deg,var(--pr) 0%,var(--se) 100%);color:#fff;padding:36px;border-radius:14px;text-align:center;margin:50px 0 30px;box-shadow:var(--shadow-lg)}
+.assessment-cta h2{color:#fff;border:none;font-size:28px;margin-bottom:10px;padding:0}
+.assessment-cta p{color:rgba(255,255,255,.9);margin-bottom:22px;font-size:16px}
+.assessment-cta .btn{background:#fff;color:var(--pr);max-width:260px;margin:0 auto;display:block}
+.assessment-cta .btn:hover{background:var(--pbg)}
+/* ========== ASSESSMENT ========== */
+.assess-wrap{max-width:780px;margin:0 auto;padding:32px 24px}
+.assess-header{background:var(--card);border-radius:12px;padding:24px 28px;margin-bottom:22px;box-shadow:var(--shadow);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px}
+.assess-header h2{color:var(--pr);font-size:22px;margin:0}
+.assess-progress{font-size:14px;color:var(--gy);font-weight:600}
+.assess-progress b{color:var(--pr)}
+.qcard{background:var(--card);border-radius:12px;padding:28px 30px;margin-bottom:18px;box-shadow:var(--shadow);border:1px solid var(--lg)}
+.qcard .qnum{font-size:12px;color:var(--pr);font-weight:700;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px}
+.qcard .qtxt{font-size:17px;font-weight:600;line-height:1.5;margin-bottom:18px}
+.qcard .opt{padding:13px 18px;border:2px solid var(--lg);border-radius:8px;margin-bottom:10px;cursor:pointer;transition:.2s;font-size:15px;line-height:1.5}
+.qcard .opt:hover{border-color:var(--pr);background:var(--pbg)}
+.qcard .opt.sel{border-color:var(--pr);background:var(--pbg);color:var(--pr);font-weight:600}
+.qcard input[type="number"],.qcard textarea{width:100%;padding:12px 16px;border:1px solid var(--lg);border-radius:8px;font-size:15px;font-family:inherit;outline:none}
+.qcard textarea{min-height:100px;resize:vertical}
+.qcard input[type="number"]:focus,.qcard textarea:focus{border-color:var(--pr);box-shadow:0 0 0 3px rgba(27,79,114,.1)}
+.qcard .hint{font-size:13px;color:var(--gy);margin-top:8px;font-style:italic}
+.assess-actions{display:flex;justify-content:space-between;gap:12px;margin-top:20px;flex-wrap:wrap}
+.assess-actions .btn{width:auto;padding:12px 28px;margin:0}
+/* ========== SCORE PAGE ========== */
+.score-wrap{max-width:720px;margin:0 auto;padding:40px 24px}
+.score-card{background:var(--card);border-radius:16px;padding:48px 40px;box-shadow:var(--shadow-lg);text-align:center;border:1px solid var(--lg)}
+.score-card .logo{font-size:22px;color:var(--pr);font-weight:800;margin-bottom:4px}
+.score-card .ssn{font-size:13px;color:var(--gy);margin-bottom:28px}
+.score-card h2{font-size:18px;color:var(--dk);margin-bottom:20px;font-weight:600}
+.score-big{font-size:96px;font-weight:800;letter-spacing:-3px;line-height:1;margin:10px 0}
+.score-big.g{color:var(--su)}.score-big.a{color:var(--am)}.score-big.r{color:var(--da)}
+.score-pct{font-size:22px;color:var(--gy);margin-bottom:24px;font-weight:600}
+.score-msg{background:var(--bg);padding:18px;border-radius:10px;margin:22px 0;font-size:15px;line-height:1.6}
+.score-msg.g{background:var(--gbg);color:#186A3B}.score-msg.a{background:var(--cbg);color:#7E5109}.score-msg.r{background:#FADBD8;color:#922B21}
+.score-meta{font-size:12px;color:var(--gy);margin-top:20px;padding-top:16px;border-top:1px solid var(--xlg)}
+.score-acts{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap;justify-content:center}
+.score-acts .btn{width:auto;padding:12px 24px;margin:0}
+/* ========== ADMIN ========== */
+.admin-wrap{max-width:1300px;margin:0 auto;padding:32px 40px}
+.admin-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:14px}
+.admin-header h1{font-size:32px;color:var(--dk);letter-spacing:-.5px}
+.admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px}
+.admin-stat{background:var(--card);border:1px solid var(--lg);border-radius:12px;padding:22px;box-shadow:var(--shadow)}
+.admin-stat .l{font-size:12px;color:var(--gy);text-transform:uppercase;letter-spacing:1px;font-weight:700}
+.admin-stat .v{font-size:34px;font-weight:800;color:var(--pr);margin-top:6px;line-height:1}
+.admin-stat .x{font-size:13px;color:var(--gy);margin-top:4px}
+.admin-controls{display:flex;gap:12px;margin-bottom:18px;flex-wrap:wrap;align-items:center}
+.admin-controls input{padding:10px 14px;border:1px solid var(--lg);border-radius:8px;font-size:14px;font-family:inherit;min-width:240px}
+.admin-table{background:var(--card);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+.admin-table table{margin:0}
+.admin-table tbody tr{cursor:pointer}
+.admin-table tbody tr:hover td{background:var(--pbg)}
+.score-pill{display:inline-block;padding:4px 12px;border-radius:12px;font-size:13px;font-weight:700}
+.score-pill.g{background:var(--gbg);color:#186A3B}
+.score-pill.a{background:var(--cbg);color:#7E5109}
+.score-pill.r{background:#FADBD8;color:#922B21}
+.score-pill.n{background:var(--xlg);color:var(--gy)}
+/* Modal */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;align-items:center;justify-content:center;padding:20px}
+.modal.show{display:flex}
+.modal-inner{background:var(--card);border-radius:14px;max-width:720px;width:100%;max-height:85vh;overflow-y:auto;padding:32px}
+.modal-header{display:flex;justify-content:space-between;align-items:start;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--lg)}
+.modal-header h2{font-size:22px;color:var(--pr);margin:0}
+.modal-close{background:none;border:none;font-size:28px;cursor:pointer;color:var(--gy);padding:0;line-height:1}
+.attempt-row{background:var(--bg);border-radius:8px;padding:16px;margin-bottom:12px}
+.attempt-row .h{display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;color:var(--gy)}
+.attempt-row .s{font-size:18px;font-weight:700;color:var(--pr)}
+/* Loading */
+.loading{display:flex;justify-content:center;align-items:center;padding:60px;color:var(--gy);font-size:15px}
+/* Mobile */
+@media(max-width:900px){.notes-wrap{flex-direction:column;padding:20px;gap:20px}.toc{width:100%;position:relative;top:auto;height:auto;order:2;border-top:1px solid var(--lg);padding-top:20px}.notes{order:1}.topbar{padding:14px 20px;flex-wrap:wrap;gap:10px}.admin-wrap{padding:20px}.assess-wrap{padding:20px}.score-big{font-size:72px}}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN SCREEN ============ -->
+<div id="loginScreen" class="login-wrap">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="b">Capital Synth</div>
+      <div class="s">by inGrade · The AI-Powered Path to Investment Banking</div>
+      <div class="t">Session 1 — Student Self-Study Portal</div>
+    </div>
+    <div id="setupWarn" class="setup-warn" style="display:none">
+      <b>⚠ Setup Required:</b> The Supabase URL / anon key have not been configured in this file yet. Open the HTML file in a text editor, find the <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> lines near the top of the &lt;script&gt; block, and paste in your values from your Supabase dashboard. See <b>SETUP_GUIDE.md</b> for step-by-step instructions.
+    </div>
+    <div class="login-tabs">
+      <div class="login-tab a" id="tab-login" onclick="switchAuthTab('login')">Sign In</div>
+      <div class="login-tab" id="tab-signup" onclick="switchAuthTab('signup')">Sign Up</div>
+    </div>
+    <div id="signupFields" style="display:none">
+      <div class="fld"><label>Full Name</label><input type="text" id="fName" placeholder="Your name"></div>
+    </div>
+    <div class="fld"><label>Email</label><input type="email" id="fEmail" placeholder="you@email.com"></div>
+    <div class="fld"><label>Password</label><input type="password" id="fPass" placeholder="Min 6 characters"></div>
+    <button class="btn" id="authBtn" onclick="handleAuth()">Sign In</button>
+    <div id="authMsg" class="msg"></div>
+  </div>
+</div>
+
+<!-- ============ MAIN APP ============ -->
+<div id="app" class="app">
+  <div class="topbar">
+    <div class="tb-brand"><b>Capital Synth</b><s>by inGrade</s></div>
+    <div class="tb-nav">
+      <span class="tb-user">Signed in as <b id="userName">—</b><span id="adminBadge" class="admin-badge" style="display:none">Admin</span></span>
+      <button class="tb-btn" id="navNotes" onclick="showView('notes')">Notes</button>
+      <button class="tb-btn" id="navAssess" onclick="showView('assess')">Assessment</button>
+      <button class="tb-btn" id="navAdmin" onclick="showView('admin')" style="display:none">Admin</button>
+      <button class="tb-btn" onclick="signOut()">Sign Out</button>
+    </div>
+  </div>
+
+  <!-- Notes View -->
+  <div id="viewNotes" class="view">
+    <div class="notes-wrap">
+      <aside class="toc" id="toc">
+        <h4>On This Page</h4>
+        <a href="#hook" class="a">The $69B Phone Call</a>
+        <a href="#why">Why IB Exists</a>
+        <a href="#landscape">The Global Landscape</a>
+        <a href="#revenue">Revenue Engines</a>
+        <a href="#takeaways">Key Takeaways</a>
+        <a href="#assessment-link">Ready to Be Assessed?</a>
+      </aside>
+      <main class="notes">
+        <div class="eyebrow">Module 1 · Session 1</div>
+        <h1>The Investment Banking Landscape</h1>
+        <p class="sub">Session 1 self-study notes. Read at your own pace, then take the assessment at the bottom.</p>
+
+        <section id="hook">
+        <h2>1. The $69 Billion Phone Call</h2>
+        <p>On 18 January 2022, Microsoft announced a $68.7 billion all-cash acquisition of Activision Blizzard — the largest gaming acquisition in history. The deal took 21 months to close, survived antitrust challenges in the US, UK, and EU, and completed on 13 October 2023.</p>
+        <p>Microsoft's financial advisor: <b>Goldman Sachs</b>. Activision's advisor: <b>Allen & Company</b> — a ~175-person boutique most MBA students have never heard of. Estimated combined fees: $60–80 million.</p>
+        <div class="hook-grid">
+          <div class="hook-stat"><div class="l">Deal Value</div><div class="v">$68.7B</div><div class="x">All-cash · Jan 2022</div></div>
+          <div class="hook-stat"><div class="l">Time to Close</div><div class="v">21 Months</div><div class="x">Closed Oct 2023</div></div>
+          <div class="hook-stat"><div class="l">Combined Fees</div><div class="v">~$60–80M</div><div class="x">Estimated, both sides</div></div>
+          <div class="hook-stat"><div class="l">Regulators</div><div class="v">3</div><div class="x">US FTC · UK CMA · EU</div></div>
+        </div>
+        <p><b>Three questions drive this entire session:</b></p>
+        <ol>
+          <li>Why did Microsoft need an investment bank at all? They have $100B+ in cash.</li>
+          <li>Why Goldman for Microsoft — and why Allen & Company instead of another bulge bracket?</li>
+          <li>What did those bankers actually do for $70M+ in fees?</li>
+        </ol>
+        </section>
+
+        <section id="why">
+        <h2>2. Why Investment Banks Exist</h2>
+        <div class="answer-card"><div class="lbl">↩ Answering Question 1</div><h3>Why did Microsoft need an investment bank?</h3><p style="margin:0">Even with $100B in cash, Microsoft faced two unsolvable problems: <b>information asymmetry</b> (how do you verify what you're really buying?) and <b>transaction cost</b> (who runs a 21-month process across three regulatory regimes?).</p></div>
+
+        <h3>2.1 The Information Asymmetry Problem</h3>
+        <p>Every major transaction faces a fundamental problem: <b>the seller knows more than the buyer</b>. This is <b>Akerlof's "lemons problem" (1970)</b> — if buyers assume the worst, they discount their offers, and good sellers walk away. Markets break down.</p>
+        <p>Investment banks solve this by becoming <b>certification layers</b>. When Goldman agrees to advise on a deal, they're effectively saying: "We have examined this carefully. We would not put our reputation behind it if the numbers were not defensible." That certification has economic value because reputation is scarce, expensive to build, and easy to destroy.</p>
+
+        <h3>2.2 The Transaction Cost Problem</h3>
+        <p>Large deals involve finding counterparties, negotiating terms, structuring contracts, coordinating lawyers, managing regulators, running due diligence, and orchestrating closing. Each is costly and specialised. IBs compress these costs in three ways:</p>
+        <ul>
+          <li><b>Network</b> — reach every potential buyer within 24 hours</li>
+          <li><b>Process</b> — templates and playbooks from hundreds of comparable deals</li>
+          <li><b>Expertise</b> — specialists who've seen fifty comparable transactions</li>
+        </ul>
+        <p>The fee isn't a tax on the transaction. It's <b>insurance against the much larger hidden cost of getting it wrong</b>.</p>
+
+        <h3>2.3 Commercial Bank vs Investment Bank</h3>
+        <div class="tw"><table><thead><tr><th>Dimension</th><th>Commercial Bank</th><th>Investment Bank</th></tr></thead><tbody>
+          <tr><td class="fst">Model</td><td>Balance sheet</td><td>Fee / spread</td></tr>
+          <tr><td class="fst">Revenue</td><td>Interest on loans</td><td>Advisory, underwriting, trading</td></tr>
+          <tr><td class="fst">Economics</td><td>Interest rates, credit losses</td><td>Volume, complexity, reputation</td></tr>
+          <tr><td class="fst">Historic Divide</td><td colspan="2">Glass-Steagall (US 1933–99) · Big Bang (UK 1986)</td></tr>
+          <tr><td class="fst">Universal Banks</td><td colspan="2">JP Morgan · HSBC · Deutsche · Barclays · BNP Paribas</td></tr>
+        </tbody></table></div>
+
+        <div class="cb kc"><span class="bdg">Key Concept</span><p>Investment banks sell judgment at moments of maximum consequence. The fee is not payment for effort — it is payment for getting the decision right.</p></div>
+        <div class="cb pl"><span class="bdg">Professor's Lens</span><p>Oliver Williamson won the 2009 Nobel Prize for formalising transaction cost theory — why some transactions happen inside firms and some across markets. M&A sits in the awkward middle ground where neither pure market transactions nor pure internal corporate development are efficient. That's exactly where IB lives.</p></div>
+        <div class="cb al"><span class="bdg">AI Expert's Lens</span><p>AI can simulate a "virtual IB" for simple transactions — comp screening, preliminary valuation, buyer lists. What AI cannot do: negotiate with a hostile board, manage regulatory politics across jurisdictions, or hold a client's hand at 2am before announcement. Know the line.</p></div>
+        </section>
+
+        <section id="landscape">
+        <h2>3. The Global Landscape</h2>
+        <div class="answer-card"><div class="lbl">↩ Answering Question 2</div><h3>Why Goldman for Microsoft, Allen & Company for Activision?</h3><p style="margin:0">Microsoft picked <b>Goldman</b> for scale — a $69B deal needs global reach and deep tech M&A coverage. Activision picked <b>Allen & Company</b> — a 175-person boutique — for <b>discretion, senior attention, no conflicts</b>, and 40+ years of media/tech relationships (Disney–Marvel, Disney–Pixar, Google IPO).</p></div>
+
+        <h3>3.1 Bulge Bracket Banks</h3>
+        <p>Largest, most global, balance-sheet-heavy. Full-service (advisory, underwriting, S&T, research, asset management). Compete on scale — only they can underwrite $10B+ equity offerings.</p>
+        <div class="tw"><table><thead><tr><th>Firm</th><th>HQ</th><th>Known For</th></tr></thead><tbody>
+          <tr><td class="fst">Goldman Sachs</td><td>New York</td><td>Technology M&A, IPO underwriting, global reach</td></tr>
+          <tr><td class="fst">JP Morgan</td><td>New York</td><td>Largest by revenue, DCM dominance, full-service</td></tr>
+          <tr><td class="fst">Morgan Stanley</td><td>New York</td><td>Equity underwriting, wealth management</td></tr>
+          <tr><td class="fst">Bank of America</td><td>Charlotte</td><td>US middle-market depth, consumer advisory</td></tr>
+          <tr><td class="fst">Citigroup</td><td>New York</td><td>Emerging markets, FX, transaction services</td></tr>
+          <tr><td class="fst">Barclays</td><td>London</td><td>European M&A, leveraged finance, natural resources</td></tr>
+          <tr><td class="fst">Deutsche Bank</td><td>Frankfurt</td><td>German corporates, fixed income</td></tr>
+          <tr><td class="fst">UBS</td><td>Zurich</td><td>Wealth management, European equity</td></tr>
+        </tbody></table></div>
+
+        <h3>3.2 Elite Boutiques</h3>
+        <p><b>Advisory-only.</b> No trading, no underwriting, no asset management. <b>No conflicts of interest.</b> CEOs choose boutiques for discretion, senior attention, and undivided loyalty.</p>
+        <div class="tw"><table><thead><tr><th>Firm</th><th>HQ</th><th>Known For</th></tr></thead><tbody>
+          <tr><td class="fst">Lazard</td><td>NY / Paris</td><td>Restructuring, sovereign advisory</td></tr>
+          <tr><td class="fst">Rothschild & Co</td><td>Paris / London</td><td>European M&A, family-owned advisory</td></tr>
+          <tr><td class="fst">Centerview Partners</td><td>New York</td><td>Senior bankers, high-end M&A</td></tr>
+          <tr><td class="fst">Evercore</td><td>New York</td><td>Technology and healthcare M&A</td></tr>
+          <tr><td class="fst">Moelis & Company</td><td>New York</td><td>Restructuring, large-cap M&A</td></tr>
+          <tr><td class="fst">PJT Partners</td><td>New York</td><td>Restructuring, strategic advisory</td></tr>
+          <tr><td class="fst">Allen & Company</td><td>New York</td><td>Media, technology, entertainment M&A</td></tr>
+        </tbody></table></div>
+
+        <h3>3.3 Middle Market & Regional Specialists</h3>
+        <p>Focus on sub-$500M deals or specific geographies. What they lack in global scale, they make up in local depth: Avendus wins Indian tech M&A because every founder has known its partners for 15 years. Goldman cannot replicate that overnight.</p>
+        <div class="tw"><table><thead><tr><th>Region</th><th>Firms</th><th>Local Advantage</th></tr></thead><tbody>
+          <tr><td class="fst">US Mid-Market</td><td>Houlihan Lokey · Jefferies · Piper Sandler · William Blair</td><td>Sector coverage, private access</td></tr>
+          <tr><td class="fst">UK / Europe</td><td>Peel Hunt · Numis · Alantra · Bryan Garnier</td><td>London small/mid-cap</td></tr>
+          <tr><td class="fst">India</td><td>Kotak · ICICI Securities · Axis · Avendus · JM Financial</td><td>IPO distribution, founder networks</td></tr>
+          <tr><td class="fst">Asia-Pacific</td><td>Nomura · Daiwa · CITIC · CLSA · DBS</td><td>Japan M&A, Greater China, ASEAN</td></tr>
+          <tr><td class="fst">Latin America</td><td>BTG Pactual · Itaú BBA</td><td>Brazil M&A, infrastructure</td></tr>
+        </tbody></table></div>
+
+        <h3>3.4 Career Preview</h3>
+        <p>Universal hierarchy: <b>Analyst (1–3y) → Associate (3–7y) → VP (7–12y) → Director (12–15y) → MD (15+y)</b>. Full career strategy, interview prep, and compensation ranges in Session 31.</p>
+        </section>
+
+        <section id="revenue">
+        <h2>4. Revenue Engines & Fee Economics</h2>
+        <div class="answer-card"><div class="lbl">↩ Answering Question 3</div><h3>What did those bankers do for $70M+ in fees?</h3><p style="margin:0">They ran a process impossible to execute in-house: coordinated bids, anticipated regulatory challenges across three jurisdictions, managed shareholder communications, and used reputation to signal credibility to markets, regulators, and counterparties.</p></div>
+
+        <h3>4.1 Advisory Fees (M&A and Restructuring)</h3>
+        <p>Fee structure: <b>monthly retainer ($100K–$2M/month, credited against success fee) + announcement fee + success fee</b>. Success fees are typically <b>tiered percentages of enterprise value</b>:</p>
+        <ul>
+          <li>$500M deal → 1.2–2.0% (so $6M–$10M)</li>
+          <li>$2B–$10B deal → 0.4–0.9%</li>
+          <li>$10B+ mega-deal → 0.1–0.5%</li>
+        </ul>
+        <p>Restructuring fees are <b>higher (1.5–3%)</b> because the work is harder, counterparties more adversarial, and reputational risk to the advisor larger.</p>
+
+        <h3>4.2 Underwriting Spreads (Geography Matters)</h3>
+        <p><b>US IPO spreads are 2–3× the global average.</b> Not because US underwriters do more work — they have more pricing power, and US issuers face more complex litigation exposure.</p>
+        <div class="tw"><table><thead><tr><th>Type</th><th>US</th><th>UK / Europe</th><th>India</th><th>Asia-Pacific</th></tr></thead><tbody>
+          <tr><td class="fst">IPO</td><td>5.0–7.0%</td><td>3.0–4.0%</td><td>1.5–3.0%</td><td>2.0–4.0%</td></tr>
+          <tr><td class="fst">Follow-on</td><td>2.0–4.0%</td><td>1.0–2.5%</td><td>1.0–2.0%</td><td>1.5–3.0%</td></tr>
+          <tr><td class="fst">IG Debt</td><td>0.2–0.5%</td><td>0.15–0.4%</td><td>0.2–0.6%</td><td>0.2–0.5%</td></tr>
+          <tr><td class="fst">High Yield</td><td>1.5–2.5%</td><td>1.5–2.5%</td><td>2.0–3.5%</td><td>1.5–3.0%</td></tr>
+        </tbody></table></div>
+
+        <h3>4.3 Sales & Trading</h3>
+        <p>Market-making revenue: bid-ask spreads, inventory positions, prime brokerage. The most <b>cyclical</b> revenue line — high volatility years produce enormous profits; low volatility years are brutal. Post-Volcker, prop trading is dead; modern S&T is entirely client-driven.</p>
+
+        <h3>4.4 Asset Management</h3>
+        <p>AUM-based fees: 0.5–1.5% annually for active strategies, higher for alternatives (2% + 20% carry). The most <b>stable</b> revenue line — recession-resistant, grows with AUM. Why every bulge bracket is pushing into wealth management.</p>
+
+        <div class="cb kc"><span class="bdg">Key Concept</span><p>A fee structure is an incentive machine. It tells you what the bank is optimising for — and where conflicts of interest live.</p></div>
+        <div class="cb pl"><span class="bdg">Professor's Lens</span><p>The principal–agent problem is the central tension in advisory fees. The banker's incentive: close the deal. The client's incentive: close a good deal. Most of the time these align. Sometimes they diverge.</p></div>
+        <div class="cb al"><span class="bdg">AI Expert's Lens</span><p>AI can now reverse-engineer the fee on any announced deal in minutes by extracting engagement terms from proxy statements — a task that once required expensive terminal subscriptions.</p></div>
+        </section>
+
+        <section id="takeaways">
+        <h2>5. Key Takeaways</h2>
+        <ol>
+          <li><b>IB exists to solve information asymmetry and transaction cost problems.</b> They sell judgment, not effort.</li>
+          <li><b>The landscape splits into four tiers</b> — bulge brackets (scale), elite boutiques (discretion), middle market (sector specialisation), regional (local relationships). Different deals flow to different tiers for structural reasons.</li>
+          <li><b>Revenue comes from four engines</b> — advisory (lumpy, reputation-driven), underwriting (transaction-driven), S&T (cyclical), AM (stable).</li>
+          <li><b>Fee structures are incentive machines.</b> Read them to understand what a bank is really optimising for.</li>
+          <li><b>US IPO spreads are 2–3× the global average.</b> Geography is destiny in underwriting economics.</li>
+          <li><b>AI has collapsed the research layer of IB.</b> The analyst's job has moved from gathering information to judging it.</li>
+        </ol>
+        </section>
+
+        <section id="assessment-link">
+        <div class="assessment-cta">
+          <h2>Ready to Test Yourself?</h2>
+          <p>12 questions covering all of Session 1. Your score is saved automatically.</p>
+          <button class="btn" onclick="showView('assess')">Start Assessment →</button>
+        </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Assessment View -->
+  <div id="viewAssess" class="view" style="display:none">
+    <div class="assess-wrap">
+      <div class="assess-header">
+        <h2>Session 1 Assessment</h2>
+        <div class="assess-progress"><b id="answeredCount">0</b> of <b id="totalCount">12</b> answered</div>
+      </div>
+      <div id="questionsList"></div>
+      <div class="assess-actions">
+        <button class="tb-btn" onclick="showView('notes')">← Back to Notes</button>
+        <button class="btn" style="width:auto;padding:14px 32px;margin:0" onclick="submitAssessment()" id="submitBtn">Submit Assessment</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Score View -->
+  <div id="viewScore" class="view" style="display:none">
+    <div class="score-wrap">
+      <div class="score-card" id="scoreCardCapture">
+        <div class="logo">Capital Synth · by inGrade</div>
+        <div class="ssn">Session 1 · The Investment Banking Landscape</div>
+        <h2>Assessment Score</h2>
+        <div class="score-big" id="scoreBig">—</div>
+        <div class="score-pct" id="scorePct">—</div>
+        <div class="score-msg" id="scoreMsg"></div>
+        <div class="score-meta" id="scoreMeta"></div>
+      </div>
+      <div class="score-acts">
+        <button class="btn" style="width:auto" onclick="downloadCertificate()">Download Score Certificate</button>
+        <button class="tb-btn" onclick="retakeAssessment()">Retake Assessment</button>
+        <button class="tb-btn" onclick="showView('notes')">Back to Notes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin View -->
+  <div id="viewAdmin" class="view" style="display:none">
+    <div class="admin-wrap">
+      <div class="admin-header"><h1>Admin Dashboard</h1><button class="tb-btn" onclick="loadAdmin()">Refresh</button></div>
+      <div class="admin-stats" id="adminStats"></div>
+      <div class="admin-controls">
+        <input type="text" id="adminSearch" placeholder="Search by name or email..." oninput="filterAdmin()">
+        <button class="tb-btn" onclick="exportCSV()">Export to CSV</button>
+      </div>
+      <div class="admin-table" id="adminTable"><div class="loading">Loading…</div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Student Detail Modal -->
+<div id="modal" class="modal" onclick="if(event.target.id==='modal')closeModal()">
+  <div class="modal-inner">
+    <div class="modal-header">
+      <h2 id="modalTitle">Student Details</h2>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// ⚠️ STEP 1: PASTE YOUR SUPABASE CREDENTIALS HERE
+// ═══════════════════════════════════════════════════════════
+// 1. Go to https://supabase.com → Your Project → Settings → API
+// 2. Copy "Project URL" and paste it below (replace YOUR_SUPABASE_URL_HERE)
+// 3. Copy "anon public" key and paste it below (replace YOUR_SUPABASE_ANON_KEY_HERE)
+// 4. See SETUP_GUIDE.md for detailed walkthrough
+const SUPABASE_URL = 'https://fautcxlcydiguetrvvic.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZhdXRjeGxjeWRpZ3VldHJ2dmljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYxNzgzMjAsImV4cCI6MjA5MTc1NDMyMH0.F1x782kQHVlQW0gT-vlfkhyRe3Bx1TDl1aMwblbuTjY';
+// ═══════════════════════════════════════════════════════════
+
+let sb, currentUser=null, isAdmin=false, authMode='login';
+let answers={}, submitting=false, currentAttempt=null;
+
+// Fresh Assessment Questions (DIFFERENT from teaching dashboard quiz)
+const QUESTIONS=[
+  {id:'q1',type:'mcq',q:"Akerlof's 1970 paper introduced which concept foundational to understanding why investment banks exist?",opts:["The efficient market hypothesis","The lemons problem / information asymmetry","The capital asset pricing model","The principal-agent problem"],ans:1},
+  {id:'q2',type:'mcq',q:"Which US legislation separated commercial banking from investment banking from 1933 to 1999?",opts:["Sarbanes-Oxley Act","Dodd-Frank Act","Glass-Steagall Act","Volcker Rule"],ans:2},
+  {id:'q3',type:'mcq',q:"A hedge fund running the '2 and 20' fee structure charges:",opts:["2% entry fee, 20% exit fee","2% management fee annually, 20% of profits","20% management fee, 2% of profits","2% spread on every trade, 20% annual AUM"],ans:1},
+  {id:'q4',type:'mcq',q:"Which of the following is NOT a bulge bracket bank?",opts:["Barclays","Morgan Stanley","Moelis & Company","Deutsche Bank"],ans:2},
+  {id:'q5',type:'mcq',q:"Rothschild & Co is best characterised as which type of firm?",opts:["Bulge bracket bank","Elite advisory boutique","Indian mid-market specialist","Commercial bank"],ans:1},
+  {id:'q6',type:'mcq',q:"The Reliance-Disney India JV (2024) was advised primarily by:",opts:["Only Indian boutiques (Kotak, Avendus)","Bulge brackets (Morgan Stanley, JPM, Citi)","Only Centerview Partners","Allen & Company on both sides"],ans:1},
+  {id:'q7',type:'mcq',q:"Avendus wins a disproportionate share of Indian technology M&A mandates primarily because:",opts:["It has the largest balance sheet in India","Its senior partners have 15+ years of founder relationships","SEBI regulations mandate Indian advisors on tech deals","It charges lower fees than Goldman Sachs"],ans:1},
+  {id:'q8',type:'mcq',q:"Which post-2008 regulation effectively eliminated proprietary trading from major US banks?",opts:["Glass-Steagall Act","MiFID II","The Volcker Rule","Basel III"],ans:2},
+  {id:'q9',type:'mcq',q:"A typical bulge-bracket investment banker's career progression has approximately this many years per level (Analyst → Associate → VP → Director → MD):",opts:["1 year","3 years","5 years","7 years"],ans:1},
+  {id:'q10',type:'mcq',q:"The M&A deal fee structure that combines a monthly fixed payment (credited against the final success fee) is called the:",opts:["Ratchet fee","Lehman Formula","Retainer + success model","Cliff vesting"],ans:2},
+  {id:'q11',type:'numerical',q:"Calculate the combined advisory fee on a $4B M&A deal where both advisors charge 0.7% of enterprise value (round to the nearest million USD).",ans:56,tolerance:2,unit:"$M",hint:"Formula: 2 × (0.7% × $4,000M)"},
+  {id:'q12',type:'numerical',q:"An Indian IPO raises $800M at a gross spread of 2.5% split equally across 4 lead managers. Calculate the revenue per lead manager in millions USD.",ans:5,tolerance:0.5,unit:"$M",hint:"Formula: (2.5% × $800M) ÷ 4 lead managers"},
+];
+
+// ════════ INIT ════════
+function init(){
+  if(SUPABASE_URL==='YOUR_SUPABASE_URL_HERE'||SUPABASE_ANON_KEY==='YOUR_SUPABASE_ANON_KEY_HERE'){
+    document.getElementById('setupWarn').style.display='block';
+    document.getElementById('authBtn').disabled=true;
+    return;
+  }
+  sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  sb.auth.getSession().then(({data})=>{
+    if(data.session)onSignedIn(data.session.user);
+  });
+  sb.auth.onAuthStateChange((event,session)=>{
+    if(event==='SIGNED_IN'&&session)onSignedIn(session.user);
+    else if(event==='SIGNED_OUT')onSignedOut();
+  });
+}
+
+// ════════ AUTH ════════
+function switchAuthTab(mode){
+  authMode=mode;
+  document.getElementById('tab-login').className='login-tab'+(mode==='login'?' a':'');
+  document.getElementById('tab-signup').className='login-tab'+(mode==='signup'?' a':'');
+  document.getElementById('signupFields').style.display=mode==='signup'?'block':'none';
+  document.getElementById('authBtn').textContent=mode==='signup'?'Create Account':'Sign In';
+  document.getElementById('authMsg').className='msg';
+  document.getElementById('authMsg').textContent='';
+}
+
+async function handleAuth(){
+  const email=document.getElementById('fEmail').value.trim();
+  const pass=document.getElementById('fPass').value;
+  const name=document.getElementById('fName').value.trim();
+  const msg=document.getElementById('authMsg');
+  msg.className='msg';msg.textContent='';
+  if(!email||!pass){msg.className='msg e';msg.textContent='Email and password are required.';return}
+  if(authMode==='signup'&&!name){msg.className='msg e';msg.textContent='Please enter your name.';return}
+  document.getElementById('authBtn').disabled=true;
+  try{
+    if(authMode==='signup'){
+      const {data,error}=await sb.auth.signUp({email,password:pass,options:{data:{full_name:name}}});
+      if(error)throw error;
+      // Insert into students table
+      if(data.user){await sb.from('students').insert({id:data.user.id,email,full_name:name}).select()}
+      msg.className='msg s';msg.textContent='Account created! You can now sign in.';
+      switchAuthTab('login');
+    }else{
+      const {error}=await sb.auth.signInWithPassword({email,password:pass});
+      if(error)throw error;
+    }
+  }catch(err){msg.className='msg e';msg.textContent=err.message||'Authentication failed.'}
+  document.getElementById('authBtn').disabled=false;
+}
+
+async function onSignedIn(user){
+  currentUser=user;
+  // Check admin status
+  const {data:adminRow}=await sb.from('admins').select('email').eq('email',user.email).maybeSingle();
+  isAdmin=!!adminRow;
+  // Ensure student row exists
+  const {data:studentRow}=await sb.from('students').select('full_name').eq('id',user.id).maybeSingle();
+  if(!studentRow){
+    await sb.from('students').insert({id:user.id,email:user.email,full_name:user.user_metadata?.full_name||user.email.split('@')[0]});
+  }
+  const name=studentRow?.full_name||user.user_metadata?.full_name||user.email.split('@')[0];
+  document.getElementById('userName').textContent=name;
+  document.getElementById('adminBadge').style.display=isAdmin?'inline-block':'none';
+  document.getElementById('navAdmin').style.display=isAdmin?'inline-block':'none';
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('app').classList.add('show');
+  showView('notes');
+  renderQuestions();
+}
+
+function onSignedOut(){
+  currentUser=null;isAdmin=false;answers={};
+  document.getElementById('app').classList.remove('show');
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('fEmail').value='';
+  document.getElementById('fPass').value='';
+  document.getElementById('fName').value='';
+}
+
+async function signOut(){await sb.auth.signOut()}
+
+// ════════ VIEWS ════════
+function showView(v){
+  ['Notes','Assess','Score','Admin'].forEach(n=>{document.getElementById('view'+n).style.display='none'});
+  document.getElementById('view'+v.charAt(0).toUpperCase()+v.slice(1)).style.display='block';
+  if(v==='admin'&&isAdmin)loadAdmin();
+  window.scrollTo(0,0);
+}
+
+// ════════ ASSESSMENT ════════
+function renderQuestions(){
+  const list=document.getElementById('questionsList');
+  list.innerHTML=QUESTIONS.map((q,i)=>{
+    if(q.type==='mcq'){
+      return `<div class="qcard" id="qc-${q.id}"><div class="qnum">Question ${i+1} of ${QUESTIONS.length}</div><div class="qtxt">${q.q}</div>${q.opts.map((o,j)=>`<div class="opt" id="opt-${q.id}-${j}" onclick="selectOpt('${q.id}',${j})">${o}</div>`).join('')}</div>`;
+    }else if(q.type==='numerical'){
+      return `<div class="qcard" id="qc-${q.id}"><div class="qnum">Question ${i+1} of ${QUESTIONS.length} · Numerical</div><div class="qtxt">${q.q}</div><input type="number" step="0.01" id="num-${q.id}" oninput="setNum('${q.id}',this.value)" placeholder="Enter number only (e.g. 42.5)"><div class="hint">${q.hint}</div></div>`;
+    }
+  }).join('');
+  document.getElementById('totalCount').textContent=QUESTIONS.length;
+}
+
+function selectOpt(qid,idx){
+  answers[qid]=idx;
+  document.querySelectorAll(`[id^="opt-${qid}-"]`).forEach(e=>e.classList.remove('sel'));
+  document.getElementById(`opt-${qid}-${idx}`).classList.add('sel');
+  updateAnsweredCount();
+}
+function setNum(qid,val){
+  if(val===''||val===null){delete answers[qid]}else{answers[qid]=Number(val)}
+  updateAnsweredCount();
+}
+function updateAnsweredCount(){document.getElementById('answeredCount').textContent=Object.keys(answers).length}
+
+async function submitAssessment(){
+  if(submitting)return;
+  if(Object.keys(answers).length<QUESTIONS.length){
+    if(!confirm(`You've only answered ${Object.keys(answers).length} of ${QUESTIONS.length} questions. Submit anyway?`))return;
+  }
+  submitting=true;
+  document.getElementById('submitBtn').disabled=true;
+  let correct=0;const detail={};
+  QUESTIONS.forEach(q=>{
+    const a=answers[q.id];
+    let isCorrect=false;
+    if(q.type==='mcq'){isCorrect=(a===q.ans)}
+    else if(q.type==='numerical'&&typeof a==='number'){isCorrect=Math.abs(a-q.ans)<=q.tolerance}
+    if(isCorrect)correct++;
+    detail[q.id]={answer:a,correct:isCorrect};
+  });
+  const scorePct=Math.round((correct/QUESTIONS.length)*100);
+  // Save to Supabase
+  try{
+    const {data,error}=await sb.from('quiz_attempts').insert({
+      student_id:currentUser.id,
+      student_email:currentUser.email,
+      session_id:1,
+      score:correct,
+      total:QUESTIONS.length,
+      percentage:scorePct,
+      answers:detail,
+    }).select().single();
+    if(error)throw error;
+    currentAttempt=data;
+  }catch(err){alert('Error saving score: '+err.message)}
+  showScore(correct,QUESTIONS.length,scorePct);
+  submitting=false;
+  document.getElementById('submitBtn').disabled=false;
+}
+
+function showScore(score,total,pct){
+  let cls='r',msg='Keep going — review the notes and retake the assessment.';
+  if(pct>=75){cls='g';msg='Excellent. You have a strong grasp of Session 1.'}
+  else if(pct>=50){cls='a';msg='Good progress. Review the sections where you struggled and try again.'}
+  document.getElementById('scoreBig').className='score-big '+cls;
+  document.getElementById('scoreBig').textContent=`${score}/${total}`;
+  document.getElementById('scorePct').textContent=`${pct}%`;
+  document.getElementById('scoreMsg').className='score-msg '+cls;
+  document.getElementById('scoreMsg').textContent=msg;
+  const d=new Date();
+  document.getElementById('scoreMeta').innerHTML=`<b>${document.getElementById('userName').textContent}</b> · ${currentUser.email}<br>Completed ${d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})} at ${d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}`;
+  showView('score');
+}
+
+function retakeAssessment(){
+  answers={};
+  document.querySelectorAll('.opt.sel').forEach(e=>e.classList.remove('sel'));
+  document.querySelectorAll('input[type="number"]').forEach(e=>e.value='');
+  updateAnsweredCount();
+  showView('assess');
+}
+
+async function downloadCertificate(){
+  const el=document.getElementById('scoreCardCapture');
+  try{
+    const canvas=await html2canvas(el,{backgroundColor:'#ffffff',scale:2});
+    const link=document.createElement('a');
+    link.download=`CapitalSynth_Session1_Score_${currentUser.email}_${Date.now()}.png`;
+    link.href=canvas.toDataURL('image/png');
+    link.click();
+  }catch(err){alert('Could not generate image: '+err.message)}
+}
+
+// ════════ ADMIN ════════
+async function loadAdmin(){
+  document.getElementById('adminTable').innerHTML='<div class="loading">Loading…</div>';
+  const {data:attempts,error}=await sb.from('quiz_attempts').select('*,students(full_name)').order('created_at',{ascending:false});
+  if(error){document.getElementById('adminTable').innerHTML=`<div class="loading" style="color:var(--da)">Error: ${error.message}</div>`;return}
+  // Aggregate by student
+  const byStudent={};
+  attempts.forEach(a=>{
+    if(!byStudent[a.student_email]){byStudent[a.student_email]={email:a.student_email,name:a.students?.full_name||a.student_email.split('@')[0],attempts:[],best:0,latest:null,latestDate:null}}
+    byStudent[a.student_email].attempts.push(a);
+    if(a.percentage>byStudent[a.student_email].best)byStudent[a.student_email].best=a.percentage;
+    if(!byStudent[a.student_email].latestDate||new Date(a.created_at)>new Date(byStudent[a.student_email].latestDate)){
+      byStudent[a.student_email].latest=a.percentage;
+      byStudent[a.student_email].latestDate=a.created_at;
+    }
+  });
+  window._adminRows=Object.values(byStudent);
+  // Stats
+  const totalStudents=window._adminRows.length;
+  const avgBest=totalStudents?Math.round(window._adminRows.reduce((s,r)=>s+r.best,0)/totalStudents):0;
+  const totalAttempts=attempts.length;
+  const passRate=totalStudents?Math.round(window._adminRows.filter(r=>r.best>=75).length/totalStudents*100):0;
+  document.getElementById('adminStats').innerHTML=`
+    <div class="admin-stat"><div class="l">Students</div><div class="v">${totalStudents}</div><div class="x">who have attempted</div></div>
+    <div class="admin-stat"><div class="l">Total Attempts</div><div class="v">${totalAttempts}</div><div class="x">across all students</div></div>
+    <div class="admin-stat"><div class="l">Avg. Best Score</div><div class="v">${avgBest}%</div><div class="x">across all students</div></div>
+    <div class="admin-stat"><div class="l">Pass Rate</div><div class="v">${passRate}%</div><div class="x">best score ≥ 75%</div></div>`;
+  renderAdminTable(window._adminRows);
+}
+
+function renderAdminTable(rows){
+  if(!rows.length){document.getElementById('adminTable').innerHTML='<div class="loading">No student attempts yet.</div>';return}
+  document.getElementById('adminTable').innerHTML=`<div class="tw"><table><thead><tr><th>Name</th><th>Email</th><th>Attempts</th><th>Best</th><th>Latest</th><th>Last Activity</th></tr></thead><tbody>${rows.map(r=>{
+    const cls=r.best>=75?'g':r.best>=50?'a':'r';
+    const lcls=r.latest>=75?'g':r.latest>=50?'a':'r';
+    return `<tr onclick="showStudent('${r.email}')"><td class="fst">${r.name}</td><td>${r.email}</td><td>${r.attempts.length}</td><td><span class="score-pill ${cls}">${r.best}%</span></td><td><span class="score-pill ${lcls}">${r.latest}%</span></td><td>${new Date(r.latestDate).toLocaleDateString('en-GB')}</td></tr>`;
+  }).join('')}</tbody></table></div>`;
+}
+
+function filterAdmin(){
+  if(!window._adminRows)return;
+  const q=document.getElementById('adminSearch').value.toLowerCase();
+  const filt=window._adminRows.filter(r=>r.name.toLowerCase().includes(q)||r.email.toLowerCase().includes(q));
+  renderAdminTable(filt);
+}
+
+function showStudent(email){
+  const r=window._adminRows.find(x=>x.email===email);if(!r)return;
+  document.getElementById('modalTitle').textContent=`${r.name} — Attempt History`;
+  document.getElementById('modalBody').innerHTML=`<p style="margin-bottom:18px;color:var(--gy)">${r.email} · ${r.attempts.length} attempts · Best: <b>${r.best}%</b></p>`+
+    r.attempts.map(a=>{
+      const cls=a.percentage>=75?'g':a.percentage>=50?'a':'r';
+      return `<div class="attempt-row"><div class="h"><span>${new Date(a.created_at).toLocaleString('en-GB')}</span><span class="score-pill ${cls}">${a.percentage}%</span></div><div class="s">${a.score} / ${a.total} correct</div></div>`;
+    }).join('');
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+
+function exportCSV(){
+  if(!window._adminRows||!window._adminRows.length){alert('No data to export.');return}
+  const rows=[['Name','Email','Attempts','Best Score %','Latest Score %','Last Activity']];
+  window._adminRows.forEach(r=>rows.push([r.name,r.email,r.attempts.length,r.best,r.latest,new Date(r.latestDate).toLocaleDateString('en-GB')]));
+  const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=`CapitalSynth_Session1_Scores_${Date.now()}.csv`;a.click();
+  URL.revokeObjectURL(url);
+}
+
+// TOC active highlight
+window.addEventListener('scroll',()=>{
+  const sections=['hook','why','landscape','revenue','takeaways','assessment-link'];
+  let active='hook';
+  for(const id of sections){const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<200)active=id}
+  document.querySelectorAll('.toc a').forEach(a=>a.classList.toggle('a',a.getAttribute('href')==='#'+active));
+});
+
+init();
+</script>
+</body>
+</html>
